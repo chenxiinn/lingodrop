@@ -2,7 +2,7 @@
 //
 // 学习提示：
 //   - 这里能直接使用 DOM API（document.getElementById 等），因为 tsconfig 里 lib 包含了 "DOM"。
-//   - 业务能力通过 preload 暴露的 `window.vocab` 调用，不直接访问 Node。
+//   - 业务能力通过 preload 暴露的 `window.lingo` 调用，不直接访问 Node。
 //   - 主进程会通过 IPC 推送 3 类事件：loading / translated / error。
 
 // 注意：路径 `../../shared/types` 是相对 src/ 目录的；编译后 dist 会保持相同相对结构。
@@ -93,23 +93,23 @@ function showTranslation(payload: TranslatePushPayload): void {
 // ----- 事件绑定 -----
 
 ui.close.addEventListener("click", () => {
-  window.vocab.closePopup();
+  window.lingo.closePopup();
 });
 
 ui.mastery.addEventListener("click", async () => {
   if (!currentWord) return;
   const cur = (ui.mastery.dataset.mastery as Mastery) || "new";
   const next = nextMastery(cur);
-  const ok = await window.vocab.updateMastery(currentWord, next);
+  const ok = await window.lingo.updateMastery(currentWord, next);
   if (ok) setMasteryButton(next);
 });
 
 // 主进程推送 3 类事件
-window.vocab.onLoading(({ text }) => showLoading(text));
-window.vocab.onError(({ text, error }) => showError(text, error));
-window.vocab.onTranslated((payload) => showTranslation(payload));
+window.lingo.onLoading(({ text }) => showLoading(text));
+window.lingo.onError(({ text, error }) => showError(text, error));
+window.lingo.onTranslated((payload) => showTranslation(payload));
 
 // Esc 关闭 popup（更顺手）
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") window.vocab.closePopup();
+  if (e.key === "Escape") window.lingo.closePopup();
 });

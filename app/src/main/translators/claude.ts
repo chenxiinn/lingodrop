@@ -43,13 +43,14 @@ export class ClaudeTranslator implements Translator {
 
   async translate(text: string): Promise<TranslationResult | null> {
     if (!this.client) return null;
+    const target = process.env.LINGO_TARGET_LANG_NAME ?? "中文";
     const prompt =
-      "你是一个英语-中文词典助手。请把下面的英文翻译为中文，并附带词性、" +
-      "音标（IPA）、一个简短英文例句以及一句中文记忆方法。严格用以下 JSON 输出，" +
-      "不要有任何额外文本：\n" +
+      `你是一个多语言-${target}词典助手。请先自动识别输入是什么语言，再把它翻译成${target}，` +
+      `并附带词性、音标（如果适用，IPA / 拼音 / 假名等）、一个简短的原文例句以及一句${target}记忆方法。` +
+      "如果输入是整句话或短语，definitions 可以为空数组。严格用以下 JSON 输出，不要有任何额外文本：\n" +
       '{"translation": "...", "phonetic": "...", "definitions": [{"pos": "n.", ' +
       '"terms": ["释义1","释义2"]}], "example": "...", "memory_tip": "..."}\n\n' +
-      "英文输入：" + text + "\n";
+      "原文输入：" + text + "\n";
 
     try {
       const msg = await this.client.messages.create({

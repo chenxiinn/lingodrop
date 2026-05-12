@@ -1,6 +1,8 @@
-# VocabHelper — 划词翻译 & 自动单词本（macOS 桌面 App）
+# LingoDrop — 划词翻译 & 多语言单词本（macOS 桌面 App）
 
-> 一个跑在你本机的菜单栏小程序：在**任何应用**（Safari、Chrome、PDF 阅读器、IDE、Slack…）选中英文 → 按 `⌥+D` → 自动翻译 + 自动收藏到本地单词本，支持掌握度标记，导出到 CSV / Anki。
+> 一个跑在你本机的菜单栏小程序：在**任何应用**（Safari、Chrome、PDF 阅读器、IDE、Slack…）选中任意外语文本 → 按 `⌥+D` → 自动翻译成中文 + 自动收藏到本地单词本，支持掌握度标记，导出到 CSV / Anki。
+>
+> 默认源语言**自动识别**（英、日、法、德、西、俄……），目标语言默认中文，可通过环境变量切换。
 
 技术栈：**Electron + TypeScript + SQLite**。代码里加了较多注释，可以作为你学习 TypeScript / 桌面 App 开发的辅助材料。
 
@@ -25,8 +27,8 @@ npm start             # 启动 App
 
 启动后菜单栏会出现一个紫色 V 图标。
 
-- **首次按 ⌥+D**：macOS 会弹"是否允许 VocabHelper 控制电脑"的对话框 → 点"系统设置" → 勾选 VocabHelper。这是读取选中文本所必需的（标准做法，Bob、欧路词典都这么做）。
-- 第一次允许后，在**任何 App** 选中英文 → 按 `⌥+D` → 翻译浮窗会出现在光标附近，且自动入库。
+- **首次按 ⌥+D**：macOS 会弹"是否允许 LingoDrop 控制电脑"的对话框 → 点"系统设置" → 勾选 LingoDrop。这是读取选中文本所必需的（标准做法，Bob、欧路词典都这么做）。
+- 第一次允许后，在**任何 App** 选中任意外语文本 → 按 `⌥+D` → 翻译浮窗会出现在光标附近，且自动入库。
 - 点菜单栏 V 图标 → "打开单词本…" → 管理你收藏的所有词。
 
 ## 打包成 .app / .dmg 发布
@@ -47,7 +49,7 @@ npm run dist:mac      # 生成 release/ 下的 .dmg 和 .app
 默认是 **`⌥+D`（Option+D）**。要换的话，启动前设环境变量：
 
 ```bash
-VOCAB_HOTKEY="Alt+Shift+T" npm start
+LINGO_HOTKEY="Alt+Shift+T" npm start
 ```
 
 格式参考 Electron Accelerator：`Cmd`、`Alt`、`Shift`、`Ctrl`、`CommandOrControl`、字母数字键。
@@ -59,7 +61,7 @@ VOCAB_HOTKEY="Alt+Shift+T" npm start
 - **google_free** — Google Translate 免费 endpoint，无需任何配置，默认开启
 - **ecdict** — 离线 ECDICT 词典（[skywind3000/ECDICT](https://github.com/skywind3000/ECDICT)）。下载 `ecdict.db` 后：
   ```bash
-  VOCAB_ECDICT_PATH=/path/to/ecdict.db npm start
+  LINGO_ECDICT_PATH=/path/to/ecdict.db npm start
   ```
 - **macos_dict** — macOS 系统词典（自动可用，无需配置）
 - **claude** — Anthropic Claude API。需要：
@@ -72,10 +74,21 @@ VOCAB_HOTKEY="Alt+Shift+T" npm start
 调整顺序：
 
 ```bash
-VOCAB_TRANSLATORS_ORDER="claude,google_free,macos_dict,ecdict" npm start
+LINGO_TRANSLATORS_ORDER="claude,google_free,macos_dict,ecdict" npm start
 ```
 
-> 主翻译源命中后，会再用 [Free Dictionary API](https://dictionaryapi.dev/) 自动补充音标和英文例句（如果主源没给）。
+> 主翻译源命中后，会再用 [Free Dictionary API](https://dictionaryapi.dev/) 自动补充音标和英文例句（仅对英文词条；非英文自动跳过）。
+
+### 切换源语言 / 目标语言
+
+```bash
+LINGO_SOURCE_LANG=ja  LINGO_TARGET_LANG=zh-CN  npm start   # 日 → 中
+LINGO_SOURCE_LANG=auto LINGO_TARGET_LANG=en    npm start   # 任意 → 英
+LINGO_TARGET_LANG_NAME=英文 LINGO_TARGET_LANG=en npm start # 让 Claude 用英文做记忆提示
+```
+
+`LINGO_SOURCE_LANG` 默认 `auto`（让 Google 自动识别），`LINGO_TARGET_LANG` 默认 `zh-CN`。
+`LINGO_TARGET_LANG_NAME` 是给 Claude prompt 看的人话语言名（默认"中文"）。
 
 ---
 
@@ -99,7 +112,7 @@ EnglishVocabularyLearning/
         │   ├── ipc.ts                # IPC 路由（主 ↔ 渲染）
         │   ├── pipeline.ts           # 翻译回退管线（并行 race）
         │   └── translators/          # 4 个翻译源实现（google/ecdict/macOS/claude）
-        ├── preload/index.ts          # 安全桥：暴露 window.vocab API 给页面
+        ├── preload/index.ts          # 安全桥：暴露 window.lingo API 给页面
         └── renderer/                 # 渲染进程（Chromium 页面）
             ├── popup/                # 翻译浮窗（划词后跳出来的小窗）
             └── vocab/                # 单词本主界面

@@ -1,14 +1,14 @@
 {
-  "name": "vocab-helper",
+  "name": "lingodrop",
   "version": "0.1.0",
-  "description": "划词翻译 & 自动单词本（macOS 菜单栏 App，基于 Electron + TypeScript）",
+  "description": "LingoDrop — 划词翻译 & 多语言单词本（macOS 菜单栏 App，基于 Electron + TypeScript）",
   "main": "dist/main/index.js",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && node scripts/copy-renderer.cjs",
     "watch": "tsc -p tsconfig.json --watch & tsc -p tsconfig.renderer.json --watch",
     "start": "npm run build && electron .",
-    "dev": "npm run build && VOCAB_DEV=1 electron . --enable-logging",
+    "dev": "npm run build && LINGO_DEV=1 electron . --enable-logging",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
     "rebuild-native": "electron-builder install-app-deps",
     "pack": "npm run build && electron-builder --dir",
@@ -35,8 +35,8 @@
     "@anthropic-ai/sdk": "^0.30.0"
   },
   "build": {
-    "appId": "com.zen.vocabhelper",
-    "productName": "VocabHelper",
+    "appId": "com.zen.lingodrop",
+    "productName": "LingoDrop",
     "files": [
       "dist/**/*",
       "package.json"

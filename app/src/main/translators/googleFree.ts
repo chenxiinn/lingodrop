@@ -8,10 +8,15 @@ import type { TranslationResult } from "../../shared/types";
 
 export class GoogleFreeTranslator implements Translator {
   readonly name = "google_free" as const;
+  private readonly sourceLang: string;
   private readonly targetLang: string;
 
-  constructor(targetLang = "zh-CN") {
+  constructor(
+    targetLang: string = process.env.LINGO_TARGET_LANG ?? "zh-CN",
+    sourceLang: string = process.env.LINGO_SOURCE_LANG ?? "auto",
+  ) {
     this.targetLang = targetLang;
+    this.sourceLang = sourceLang;
   }
 
   available(): boolean {
@@ -21,7 +26,8 @@ export class GoogleFreeTranslator implements Translator {
   async translate(text: string): Promise<TranslationResult | null> {
     const url =
       "https://translate.googleapis.com/translate_a/single" +
-      `?client=gtx&sl=en&tl=${encodeURIComponent(this.targetLang)}` +
+      `?client=gtx&sl=${encodeURIComponent(this.sourceLang)}` +
+      `&tl=${encodeURIComponent(this.targetLang)}` +
       "&dt=t&dt=bd&dt=md&q=" + encodeURIComponent(text);
 
     try {
@@ -64,12 +70,13 @@ export class GoogleFreeTranslator implements Translator {
 
 /**
  * Free Dictionary API（dictionaryapi.dev）—— 不作为主翻译源，仅在主源命中后
- * 补全音标和例句。
+ * 补全音标和例句。它只支持英语单词，对其他语言自动跳过。
  */
 export async function enrichWithFreeDict(
   result: TranslationResult
 ): Promise<TranslationResult> {
   if (result.phonetic && result.example) return result;
+  // Free Dictionary API 仅覆盖英文单词；非英文直接跳过富化
   if (!/^[a-zA-Z][a-zA-Z'\-]*$/.test(result.word)) return result;
   try {
     const ctrl = new AbortController();

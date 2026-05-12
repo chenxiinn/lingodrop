@@ -2,8 +2,8 @@
 //
 // 学习提示：
 //   - 这是一个纯 DOM 操作的小应用，没用任何前端框架，便于你逐行理解。
-//   - 所有数据来自主进程：window.vocab.* 调用走 IPC。
-//   - 主进程会推送 vocab:listChanged 事件（来自 popup 自动收藏后），我们自动刷新。
+//   - 所有数据来自主进程：window.lingo.* 调用走 IPC。
+//   - 主进程会推送 lingo:listChanged 事件（来自 popup 自动收藏后），我们自动刷新。
 
 import type { Mastery, WordRow } from "../../shared/types";
 
@@ -30,7 +30,7 @@ const ui = {
 let words: WordRow[] = [];
 
 async function loadAll(): Promise<void> {
-  words = await window.vocab.listWords();
+  words = await window.lingo.listWords();
   render();
 }
 
@@ -99,7 +99,7 @@ function render(): void {
     const masterySel = node.querySelector(".mastery") as HTMLSelectElement;
     masterySel.value = w.mastery;
     masterySel.addEventListener("change", async () => {
-      const ok = await window.vocab.updateMastery(w.word, masterySel.value as Mastery);
+      const ok = await window.lingo.updateMastery(w.word, masterySel.value as Mastery);
       if (ok) {
         w.mastery = masterySel.value as Mastery;
         ui.masteredCount.textContent = String(
@@ -110,7 +110,7 @@ function render(): void {
 
     (node.querySelector(".del") as HTMLButtonElement).addEventListener("click", async () => {
       if (!confirm(`确定删除单词「${w.word}」？`)) return;
-      const ok = await window.vocab.deleteWord(w.word);
+      const ok = await window.lingo.deleteWord(w.word);
       if (ok) {
         words = words.filter((x) => x.word !== w.word);
         render();
@@ -119,7 +119,7 @@ function render(): void {
 
     // 双击行 → 重新翻译（覆盖更丰富内容）
     row.addEventListener("dblclick", async () => {
-      await window.vocab.translate(w.word, { save: true });
+      await window.lingo.translate(w.word, { save: true });
       await loadAll();
     });
 
@@ -148,16 +148,16 @@ function download(filename: string, content: string, mime: string): void {
 }
 
 ui.exportCsv.addEventListener("click", async () => {
-  const content = await window.vocab.exportCSV();
-  download(`vocab-${tsTag()}.csv`, content, "text/csv;charset=utf-8");
+  const content = await window.lingo.exportCSV();
+  download(`lingodrop-${tsTag()}.csv`, content, "text/csv;charset=utf-8");
 });
 ui.exportAnki.addEventListener("click", async () => {
-  const content = await window.vocab.exportAnki();
-  download(`vocab-anki-${tsTag()}.txt`, content, "text/plain;charset=utf-8");
+  const content = await window.lingo.exportAnki();
+  download(`lingodrop-anki-${tsTag()}.txt`, content, "text/plain;charset=utf-8");
 });
 ui.exportJson.addEventListener("click", async () => {
-  const content = await window.vocab.exportJSON();
-  download(`vocab-backup-${tsTag()}.json`, content, "application/json");
+  const content = await window.lingo.exportJSON();
+  download(`lingodrop-backup-${tsTag()}.json`, content, "application/json");
 });
 
 ui.importJson.addEventListener("click", () => ui.importFile.click());
@@ -167,7 +167,7 @@ ui.importFile.addEventListener("change", async (e) => {
   if (!file) return;
   const text = await file.text();
   try {
-    const n = await window.vocab.importJSON(text);
+    const n = await window.lingo.importJSON(text);
     alert(`导入完成，新增 ${n} 个条目（已存在的词条不会被覆盖）`);
     await loadAll();
   } catch (err) {
@@ -178,7 +178,7 @@ ui.importFile.addEventListener("change", async (e) => {
 
 ui.clearAll.addEventListener("click", async () => {
   if (!confirm("确定要清空所有单词吗？此操作不可撤销。建议先导出 JSON 备份。")) return;
-  await window.vocab.clearAll();
+  await window.lingo.clearAll();
   await loadAll();
 });
 
@@ -188,6 +188,6 @@ ui.search.addEventListener("input", render);
 ui.filterMastery.addEventListener("change", render);
 ui.sort.addEventListener("change", render);
 
-window.vocab.onListChanged(() => loadAll());
+window.lingo.onListChanged(() => loadAll());
 
 loadAll();

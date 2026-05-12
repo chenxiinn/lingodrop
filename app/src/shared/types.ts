@@ -52,7 +52,7 @@ export interface WordRow {
 }
 
 /** 渲染进程通过 preload 桥访问主进程的 API 定义 */
-export interface VocabAPI {
+export interface LingoAPI {
   // ----- 调用主进程的 RPC -----
   translate: (
     text: string,
@@ -92,8 +92,8 @@ export interface TranslatePushPayload {
 }
 
 declare global {
-  // 让 window.vocab 在渲染进程里有类型提示
+  // 让 window.lingo 在渲染进程里有类型提示
   interface Window {
-    vocab: VocabAPI;
+    lingo: LingoAPI;
   }
 }

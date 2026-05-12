@@ -94,7 +94,7 @@ export class TranslationPipeline {
 /** 根据环境变量构造默认管线 */
 export function buildDefaultPipeline(): TranslationPipeline {
   const orderEnv =
-    process.env.VOCAB_TRANSLATORS_ORDER ??
+    process.env.LINGO_TRANSLATORS_ORDER ??
     "google_free,ecdict,macos_dict,claude";
   const order = orderEnv.split(",").map((s) => s.trim()).filter(Boolean);
 

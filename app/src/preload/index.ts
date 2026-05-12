@@ -1,4 +1,4 @@
-// Preload 脚本：在渲染进程页面加载前注入，把"安全且类型化的 API"暴露到 window.vocab
+// Preload 脚本：在渲染进程页面加载前注入，把"安全且类型化的 API"暴露到 window.lingo
 //
 // 学习提示：
 //   - 渲染进程（页面）默认是不能直接访问 Node.js / Electron 内部的（contextIsolation=true）
@@ -13,32 +13,32 @@ const api = {
   translate: (
     text: string,
     opts?: { save?: boolean; context?: string; url?: string; title?: string }
-  ): Promise<TranslateResponse> => ipcRenderer.invoke("vocab:translate", text, opts),
+  ): Promise<TranslateResponse> => ipcRenderer.invoke("lingo:translate", text, opts),
 
-  listWords: (): Promise<WordRow[]> => ipcRenderer.invoke("vocab:listWords"),
+  listWords: (): Promise<WordRow[]> => ipcRenderer.invoke("lingo:listWords"),
 
   updateMastery: (word: string, mastery: Mastery): Promise<boolean> =>
-    ipcRenderer.invoke("vocab:updateMastery", word, mastery),
+    ipcRenderer.invoke("lingo:updateMastery", word, mastery),
 
   deleteWord: (word: string): Promise<boolean> =>
-    ipcRenderer.invoke("vocab:deleteWord", word),
+    ipcRenderer.invoke("lingo:deleteWord", word),
 
-  clearAll: (): Promise<number> => ipcRenderer.invoke("vocab:clearAll"),
+  clearAll: (): Promise<number> => ipcRenderer.invoke("lingo:clearAll"),
 
-  exportCSV: (): Promise<string> => ipcRenderer.invoke("vocab:exportCSV"),
-  exportAnki: (): Promise<string> => ipcRenderer.invoke("vocab:exportAnki"),
-  exportJSON: (): Promise<string> => ipcRenderer.invoke("vocab:exportJSON"),
+  exportCSV: (): Promise<string> => ipcRenderer.invoke("lingo:exportCSV"),
+  exportAnki: (): Promise<string> => ipcRenderer.invoke("lingo:exportAnki"),
+  exportJSON: (): Promise<string> => ipcRenderer.invoke("lingo:exportJSON"),
   importJSON: (text: string): Promise<number> =>
-    ipcRenderer.invoke("vocab:importJSON", text),
+    ipcRenderer.invoke("lingo:importJSON", text),
 
   availableSources: (): Promise<string[]> =>
-    ipcRenderer.invoke("vocab:availableSources"),
+    ipcRenderer.invoke("lingo:availableSources"),
 
-  closePopup: (): Promise<void> => ipcRenderer.invoke("vocab:closePopup"),
+  closePopup: (): Promise<void> => ipcRenderer.invoke("lingo:closePopup"),
 
   // 鼠标移入 popup：暂停自动隐藏；移出：重新开始倒计时
-  pingStayOpen: (): void => ipcRenderer.send("vocab:popupStayOpen"),
-  pingAutoHide: (): void => ipcRenderer.send("vocab:popupAutoHide"),
+  pingStayOpen: (): void => ipcRenderer.send("lingo:popupStayOpen"),
+  pingAutoHide: (): void => ipcRenderer.send("lingo:popupAutoHide"),
 
   // 主进程主动推送：翻译完成（popup 窗口监听）
   onTranslated: (cb: (p: TranslatePushPayload) => void): (() => void) => {
@@ -59,8 +59,8 @@ const api = {
   // 主进程推送：单词列表有变化（vocab 主界面监听刷新）
   onListChanged: (cb: () => void): (() => void) => {
     const handler = () => cb();
-    ipcRenderer.on("vocab:listChanged", handler);
-    return () => ipcRenderer.removeListener("vocab:listChanged", handler);
+    ipcRenderer.on("lingo:listChanged", handler);
+    return () => ipcRenderer.removeListener("lingo:listChanged", handler);
   },
 };
 

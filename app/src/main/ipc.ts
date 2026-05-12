@@ -25,7 +25,7 @@ export function registerIPC(deps: {
 
   // ----- 翻译（带可选自动入库） -----
   ipcMain.handle(
-    "vocab:translate",
+    "lingo:translate",
     async (_e, text: string, opts?: { save?: boolean; context?: string; url?: string; title?: string }) => {
       const result = await pipeline.translate(text);
       if (!result) {
@@ -59,17 +59,17 @@ export function registerIPC(deps: {
   );
 
   // ----- 列表 -----
-  ipcMain.handle("vocab:listWords", () => db.list());
+  ipcMain.handle("lingo:listWords", () => db.list());
 
   // ----- 掌握度 / 删除 / 清空 -----
-  ipcMain.handle("vocab:updateMastery", (_e, word: string, mastery: Mastery) =>
+  ipcMain.handle("lingo:updateMastery", (_e, word: string, mastery: Mastery) =>
     db.setMastery(word, mastery)
   );
-  ipcMain.handle("vocab:deleteWord", (_e, word: string) => db.delete(word));
-  ipcMain.handle("vocab:clearAll", () => db.clearAll());
+  ipcMain.handle("lingo:deleteWord", (_e, word: string) => db.delete(word));
+  ipcMain.handle("lingo:clearAll", () => db.clearAll());
 
   // ----- 导出 / 导入 -----
-  ipcMain.handle("vocab:exportJSON", () => {
+  ipcMain.handle("lingo:exportJSON", () => {
     const payload = {
       exportedAt: Date.now(),
       version: 1,
@@ -78,7 +78,7 @@ export function registerIPC(deps: {
     return JSON.stringify(payload, null, 2);
   });
 
-  ipcMain.handle("vocab:exportCSV", () => {
+  ipcMain.handle("lingo:exportCSV", () => {
     const rows: string[][] = [
       ["word", "translation", "phonetic", "example", "source", "mastery", "lookupCount", "addedAt", "lastSeenAt", "firstContext", "firstUrl"],
     ];
@@ -96,7 +96,7 @@ export function registerIPC(deps: {
     return "﻿" + rows.map((r) => r.map(escape).join(",")).join("\n");
   });
 
-  ipcMain.handle("vocab:exportAnki", () => {
+  ipcMain.handle("lingo:exportAnki", () => {
     const lines = ["#separator:tab", "#html:true", "#columns:Front\tBack\tTags"];
     for (const w of db.list()) {
       const frontParts = [w.word];
@@ -117,7 +117,7 @@ export function registerIPC(deps: {
       if (ctx?.text) backParts.push(`<small>${ctx.text}</small>`);
       const back = backParts.join("<br><br>");
 
-      const tags = `vocab-helper mastery-${w.mastery}`;
+      const tags = `lingodrop mastery-${w.mastery}`;
       lines.push(
         [front, back, tags]
           .map((s) => s.replace(/\t/g, " ").replace(/\n/g, "<br>"))
@@ -127,7 +127,7 @@ export function registerIPC(deps: {
     return lines.join("\n");
   });
 
-  ipcMain.handle("vocab:importJSON", (_e, text: string) => {
+  ipcMain.handle("lingo:importJSON", (_e, text: string) => {
     const data = JSON.parse(text) as { words?: WordRow[] | Record<string, WordRow> };
     let rows: Partial<WordRow>[] = [];
     if (Array.isArray(data.words)) {
@@ -141,30 +141,30 @@ export function registerIPC(deps: {
   });
 
   // ----- 元信息 -----
-  ipcMain.handle("vocab:availableSources", () => pipeline.availableSources());
-  ipcMain.handle("vocab:allSources", () => pipeline.allSources());
+  ipcMain.handle("lingo:availableSources", () => pipeline.availableSources());
+  ipcMain.handle("lingo:allSources", () => pipeline.allSources());
 
   // ----- 用于 popup 弹完后让 vocab 主界面刷新 -----
-  ipcMain.handle("vocab:notifyVocabRefresh", () => {
+  ipcMain.handle("lingo:notifyVocabRefresh", () => {
     const w = deps.getVocabWindow();
-    w?.webContents.send("vocab:listChanged");
+    w?.webContents.send("lingo:listChanged");
   });
 
   // ----- popup 自身关闭 -----
-  ipcMain.handle("vocab:closePopup", () => {
+  ipcMain.handle("lingo:closePopup", () => {
     deps.getPopupWindow()?.hide();
   });
 
   // ----- popup hover 行为：进入时挂起自动隐藏；离开时恢复 -----
-  ipcMain.on("vocab:popupStayOpen", () => {
+  ipcMain.on("lingo:popupStayOpen", () => {
     deps.cancelAutoHide?.();
   });
-  ipcMain.on("vocab:popupAutoHide", () => {
+  ipcMain.on("lingo:popupAutoHide", () => {
     deps.scheduleAutoHide?.();
   });
 
   // 保留备用：允许保存任意文件（导出场景可不用对话框时调用）
-  ipcMain.handle("vocab:writeFile", (_e, filePath: string, content: string) => {
+  ipcMain.handle("lingo:writeFile", (_e, filePath: string, content: string) => {
     fs.writeFileSync(filePath, content, "utf-8");
     return true;
   });

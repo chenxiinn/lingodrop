@@ -1,7 +1,7 @@
 // 翻译源 2：本地离线词典（ECDICT）
 //
 // ECDICT 是开源中英词典：https://github.com/skywind3000/ECDICT
-// 用户下载 `ecdict.db`（SQLite 格式）后，把路径设到环境变量 VOCAB_ECDICT_PATH，
+// 用户下载 `ecdict.db`（SQLite 格式）后，把路径设到环境变量 LINGO_ECDICT_PATH，
 // 即可离线查词。表结构默认是 `stardict`，字段包括 word / phonetic / translation / pos 等。
 
 import * as fs from "node:fs";
@@ -23,7 +23,7 @@ export class ECDictTranslator implements Translator {
   private db: Database.Database | null = null;
 
   constructor(dbPath?: string) {
-    this.path = dbPath ?? process.env.VOCAB_ECDICT_PATH ?? null;
+    this.path = dbPath ?? process.env.LINGO_ECDICT_PATH ?? null;
   }
 
   available(): boolean {

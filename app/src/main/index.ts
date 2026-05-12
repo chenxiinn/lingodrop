@@ -35,8 +35,8 @@ let pipeline: TranslationPipeline;
 let hotkey: HotkeyManager;
 let popupAutoHideTimer: NodeJS.Timeout | null = null;
 
-const DEFAULT_HOTKEY = process.env.VOCAB_HOTKEY ?? "Alt+D";
-const POPUP_AUTO_HIDE_MS = Number(process.env.VOCAB_POPUP_AUTO_HIDE_MS ?? "10000");
+const DEFAULT_HOTKEY = process.env.LINGO_HOTKEY ?? "Alt+D";
+const POPUP_AUTO_HIDE_MS = Number(process.env.LINGO_POPUP_AUTO_HIDE_MS ?? "10000");
 
 function scheduleAutoHide(): void {
   if (popupAutoHideTimer) clearTimeout(popupAutoHideTimer);
@@ -104,14 +104,14 @@ function createPopupWindow(): BrowserWindow {
   w.webContents.on("dom-ready", () => {
     w.webContents.executeJavaScript(`
       document.body.addEventListener('mouseenter', () => {
-        window.vocab && window.vocab.pingStayOpen && window.vocab.pingStayOpen();
+        window.lingo && window.lingo.pingStayOpen && window.lingo.pingStayOpen();
       });
       document.body.addEventListener('mouseleave', () => {
-        window.vocab && window.vocab.pingAutoHide && window.vocab.pingAutoHide();
+        window.lingo && window.lingo.pingAutoHide && window.lingo.pingAutoHide();
       });
     `).catch(() => { /* ignore */ });
   });
-  if (process.env.VOCAB_DEV === "1") {
+  if (process.env.LINGO_DEV === "1") {
     w.webContents.openDevTools({ mode: "detach" });
   }
   return w;
@@ -159,7 +159,7 @@ function openVocabWindow(): void {
   });
   vocabWin.loadFile(path.join(__dirname, "..", "renderer", "vocab", "index.html"));
   vocabWin.on("closed", () => { vocabWin = null; });
-  if (process.env.VOCAB_DEV === "1") {
+  if (process.env.LINGO_DEV === "1") {
     vocabWin.webContents.openDevTools({ mode: "detach" });
   }
 }
@@ -184,7 +184,7 @@ function buildTrayIcon(): Electron.NativeImage {
 
 function setupTray(): void {
   tray = new Tray(buildTrayIcon());
-  tray.setToolTip("VocabHelper — 划词翻译 & 单词本");
+  tray.setToolTip("LingoDrop — 划词翻译 & 单词本");
 
   const menu = Menu.buildFromTemplate([
     {
@@ -208,8 +208,8 @@ function setupTray(): void {
           type: "info",
           message: "需要授权辅助功能",
           detail:
-            "首次使用全局快捷键时，macOS 会询问是否允许 VocabHelper 控制电脑。\n\n" +
-            "若错过了弹窗：系统设置 → 隐私与安全 → 辅助功能 → 把 VocabHelper 勾选。",
+            "首次使用全局快捷键时，macOS 会询问是否允许 LingoDrop 控制电脑。\n\n" +
+            "若错过了弹窗：系统设置 → 隐私与安全 → 辅助功能 → 把 LingoDrop 勾选。",
           buttons: ["打开系统设置", "好"],
         }).then((r) => {
           if (r.response === 0) {
@@ -275,7 +275,7 @@ async function translateAndShowPopup(text: string): Promise<void> {
 
   const payload: TranslatePushPayload = { result, stored };
   popupWin?.webContents.send("popup:translated", payload);
-  vocabWin?.webContents.send("vocab:listChanged");
+  vocabWin?.webContents.send("lingo:listChanged");
 }
 
 // ---------- 生命周期 ----------
