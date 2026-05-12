@@ -1,0 +1,60 @@
+html, body { margin: 0; padding: 0; height: 100%; background: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  color: #1f2937;
+}
+.popup {
+  height: 100%;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08);
+  padding: 10px 12px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  -webkit-app-region: drag;          /* 允许整窗拖动（macOS 习惯）*/
+}
+.popup button, .popup .body { -webkit-app-region: no-drag; }
+
+.hd { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.word { font-size: 16px; font-weight: 600; color: #111827; }
+.phonetic { color: #6b7280; font-size: 12px; }
+.spacer { flex: 1; }
+.btn {
+  background: #f3f4f6; border: 1px solid #e5e7eb; color: #374151;
+  font-size: 12px; padding: 2px 8px; border-radius: 6px; cursor: pointer;
+}
+.btn:hover { background: #e5e7eb; }
+.close { font-size: 16px; padding: 0 6px; }
+
+.loading, .error { color: #6b7280; padding: 6px 0; }
+.error { color: #b91c1c; }
+.translation { font-size: 14px; color: #111827; margin-bottom: 4px; }
+.defs { margin: 4px 0; padding-left: 18px; color: #374151; }
+.defs li { margin: 2px 0; }
+.defs em { color: #6366f1; font-style: italic; margin-right: 2px; }
+.example {
+  color: #4b5563; font-style: italic; margin-top: 6px;
+  font-size: 12px; border-left: 3px solid #e5e7eb; padding-left: 8px;
+  white-space: pre-wrap;
+}
+footer {
+  display: flex; justify-content: space-between; margin-top: 8px;
+  padding-top: 6px; border-top: 1px dashed #e5e7eb;
+  font-size: 11px; color: #6b7280;
+}
+.status { color: #059669; }
+
+@media (prefers-color-scheme: dark) {
+  body { color: #e5e7eb; }
+  .popup { background: #1f2937; border-color: #374151; }
+  .word { color: #f9fafb; }
+  .phonetic, .source { color: #9ca3af; }
+  .btn { background: #374151; border-color: #4b5563; color: #e5e7eb; }
+  .btn:hover { background: #4b5563; }
+  .translation { color: #f3f4f6; }
+  .defs { color: #d1d5db; }
+  .example { color: #9ca3af; border-left-color: #374151; }
+  footer { border-top-color: #374151; color: #9ca3af; }
+}

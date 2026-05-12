@@ -1,0 +1,25 @@
+{
+  // ===== 这是"渲染进程"的 TS 配置 =====
+  // 渲染进程跑在 Chromium 浏览器内核中，需要 ES Module + DOM 库。
+  // 主进程的配置在 tsconfig.json 中。
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "node",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/renderer/**/*", "src/shared/**/*"],
+  "exclude": ["node_modules", "dist", "release"]
+}

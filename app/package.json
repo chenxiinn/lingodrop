@@ -1,0 +1,69 @@
+{
+  "name": "vocab-helper",
+  "version": "0.1.0",
+  "description": "划词翻译 & 自动单词本（macOS 菜单栏 App，基于 Electron + TypeScript）",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "postinstall": "electron-builder install-app-deps",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && node scripts/copy-renderer.cjs",
+    "watch": "tsc -p tsconfig.json --watch & tsc -p tsconfig.renderer.json --watch",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && VOCAB_DEV=1 electron . --enable-logging",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "rebuild-native": "electron-builder install-app-deps",
+    "pack": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "clean": "rm -rf dist release"
+  },
+  "engines": {
+    "node": ">=20 <26"
+  },
+  "author": "Zen",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.10",
+    "@types/node": "^20.11.0",
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.30.0"
+  },
+  "build": {
+    "appId": "com.zen.vocabhelper",
+    "productName": "VocabHelper",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] }
+      ],
+      "icon": "assets/icon.icns",
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSAccessibilityUsageDescription": "需要辅助功能权限来读取你在其他应用中选中的英文文本。",
+        "NSAppleEventsUsageDescription": "需要权限模拟复制操作以读取选中文本。"
+      }
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Education",
+      "icon": "assets/icon.png"
+    }
+  }
+}

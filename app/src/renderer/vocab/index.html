@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';">
+  <title>我的单词本</title>
+  <link rel="stylesheet" href="vocab.css">
+</head>
+<body>
+  <header class="hd">
+    <h1>我的单词本</h1>
+    <div class="stats">
+      <span id="total">0</span> 个单词
+      &middot; <span id="mastered-count">0</span> 已掌握
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="搜索单词或翻译…" />
+    <select id="filter-mastery">
+      <option value="all">全部</option>
+      <option value="new">未学习</option>
+      <option value="learning">学习中</option>
+      <option value="mastered">已掌握</option>
+    </select>
+    <select id="sort">
+      <option value="recent">最近收藏</option>
+      <option value="oldest">最早收藏</option>
+      <option value="count">查询次数</option>
+      <option value="alpha">字母顺序</option>
+    </select>
+  </div>
+
+  <div class="actions">
+    <button id="export-csv">导出 CSV</button>
+    <button id="export-anki">导出 Anki (TSV)</button>
+    <button id="export-json">导出 JSON 备份</button>
+    <button id="import-json">导入 JSON</button>
+    <input type="file" id="import-file" accept="application/json" style="display:none" />
+    <button id="clear-all" class="danger">清空全部</button>
+  </div>
+
+  <div id="word-list" class="list"></div>
+
+  <template id="row-tpl">
+    <div class="row">
+      <div class="main">
+        <div class="head">
+          <span class="word"></span>
+          <span class="phonetic"></span>
+          <span class="count"></span>
+          <span class="source"></span>
+        </div>
+        <div class="trans"></div>
+        <div class="ctx"></div>
+      </div>
+      <div class="side">
+        <select class="mastery">
+          <option value="new">未学习</option>
+          <option value="learning">学习中</option>
+          <option value="mastered">已掌握</option>
+        </select>
+        <button class="del" title="删除">删除</button>
+      </div>
+    </div>
+  </template>
+
+  <script type="module" src="vocab.js"></script>
+</body>
+</html>

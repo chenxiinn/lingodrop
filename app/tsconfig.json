@@ -1,0 +1,25 @@
+{
+  // ===== 这是"主进程 + preload"的 TS 配置 =====
+  // 主进程跑在 Node.js 中，需要 CommonJS 模块系统、不需要 DOM 库。
+  // 渲染进程的配置在 tsconfig.renderer.json 中（编译成 ES Module 给浏览器用）。
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "sourceMap": true,
+    "lib": ["ES2022"],
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/main/**/*", "src/preload/**/*", "src/shared/**/*"],
+  "exclude": ["node_modules", "dist", "release"]
+}

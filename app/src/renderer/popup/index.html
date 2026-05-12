@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';">
+  <title>翻译</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="root" class="popup">
+    <header class="hd">
+      <span class="word" id="word">…</span>
+      <span class="phonetic" id="phonetic"></span>
+      <span class="spacer"></span>
+      <button class="btn mastery" id="mastery">📘 new</button>
+      <button class="btn close" id="close" title="关闭">×</button>
+    </header>
+    <main>
+      <div class="loading" id="loading">翻译中…</div>
+      <div class="body" id="body" style="display:none">
+        <div class="translation" id="translation"></div>
+        <ul class="defs" id="defs"></ul>
+        <div class="example" id="example"></div>
+        <footer>
+          <span class="source" id="source"></span>
+          <span class="status">已自动收藏 ✓</span>
+        </footer>
+      </div>
+      <div class="error" id="error" style="display:none"></div>
+    </main>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
